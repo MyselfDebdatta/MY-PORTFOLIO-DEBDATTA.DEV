@@ -1,6 +1,8 @@
-import { useEffect, useState, useRef } from 'react';
+import { lazy, Suspense, useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import CyberBackground from './CyberBackground';
+
+// Three.js is only needed for the intro, so keep it out of the main bundle.
+const CyberBackground = lazy(() => import('./CyberBackground'));
 
 interface IntroSceneProps {
   onComplete: () => void;
@@ -88,7 +90,9 @@ const IntroScene = ({ onComplete }: IntroSceneProps) => {
           transition={{ duration: 0.5, ease: 'easeInOut' }}
         >
           {/* Mind-blowing 3D WebGL Background */}
-          <CyberBackground />
+          <Suspense fallback={<div className="absolute inset-0 z-0 bg-[#000510]" aria-hidden="true" />}>
+            <CyberBackground />
+          </Suspense>
 
           {/* Terminal window */}
           <motion.div
