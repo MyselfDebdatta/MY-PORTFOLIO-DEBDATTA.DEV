@@ -3,21 +3,64 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- TODO: Set the document title to the name of your application -->
-    <title>DEBDATTA'S PORTFOLIO</title>
+    <title>Debdatta Panda — Full-Stack Developer, AI/ML &amp; Cloud</title>
+    <meta
+      name="description"
+      content="Portfolio of Debdatta Panda — a full-stack developer building modern web experiences with React, Node.js, AI/ML and cloud. Explore projects, experience, and certificates."
+    />
+    <meta name="author" content="Debdatta Panda" />
+    <script>
+      // Apply the saved/system theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var saved = localStorage.getItem('debdatta-theme');
+          var light = saved === 'light' || (!saved && window.matchMedia('(prefers-color-scheme: light)').matches);
+          if (light) document.documentElement.classList.add('light');
+          document.documentElement.style.colorScheme = light ? 'light' : 'dark';
+        } catch (e) {}
+      })();
+    </script>
+    <meta name="theme-color" content="#03131a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fdfbf8" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href="https://debdatta-panda.vercel.app/" />
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
-    <meta name="description" content="DEBDATTA'S PORTFOLIO" />
-    <meta name="author" content="Debdatta" />
 
-    <!-- TODO: Update og:title to match your application name -->
-    <meta property="og:title" content="DEBDATTA'S PORTFOLIO" />
-    <meta property="og:description" content="DEBDATTA'S PORTFOLIO" />
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/favicon.jpg" />
+    <meta property="og:site_name" content="Debdatta Panda" />
+    <meta property="og:title" content="Debdatta Panda — Full-Stack Developer, AI/ML &amp; Cloud" />
+    <meta
+      property="og:description"
+      content="Full-stack developer crafting modern web experiences with React, Node.js, AI/ML and cloud. Explore projects, experience, and certificates."
+    />
+    <meta property="og:url" content="https://debdatta-panda.vercel.app/" />
+    <meta property="og:image" content="https://debdatta-panda.vercel.app/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Debdatta Panda — Full-Stack Developer, AI/ML, Cloud" />
 
+    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Debdatta" />
-    <meta name="twitter:image" content="/favicon.jpg" />
+    <meta name="twitter:title" content="Debdatta Panda — Full-Stack Developer, AI/ML &amp; Cloud" />
+    <meta
+      name="twitter:description"
+      content="Full-stack developer crafting modern web experiences with React, Node.js, AI/ML and cloud."
+    />
+    <meta name="twitter:image" content="https://debdatta-panda.vercel.app/og-image.jpg" />
+
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Debdatta Panda",
+        "url": "https://debdatta-panda.vercel.app/",
+        "image": "https://debdatta-panda.vercel.app/og-image.jpg",
+        "jobTitle": "Full-Stack Developer",
+        "knowsAbout": ["React", "Node.js", "TypeScript", "AI/ML", "Cloud", "DevOps"],
+        "sameAs": ["https://github.com/MyselfDebdatta", "https://www.linkedin.com/in/debdatta-panda/"]
+      }
+    </script>
   </head>
 
   <body>
