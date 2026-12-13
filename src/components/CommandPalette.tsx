@@ -5,6 +5,7 @@ import {
 } from '@/components/ui/command';
 import { Home, User, GitBranch, Cpu, FolderGit2, Mail, Trophy, Sun, RotateCcw, FileText, Linkedin, Github, Instagram, MessageCircle, Phone, CalendarDays, PanelBottom, Briefcase } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { useTheme } from '@/lib/theme';
 import { toast } from 'sonner';
 
 const RESUME_URL = 'https://drive.google.com/file/d/1Y34FNEJduDqOzxAvlnPHfQ6_mL0Lmpod/view?usp=drivesdk';
@@ -27,6 +28,7 @@ const sections = [
 const CommandPalette = () => {
   const [open, setOpen] = useState(false);
   const { t } = useI18n();
+  const { toggleTheme } = useTheme();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,8 +53,8 @@ const CommandPalette = () => {
     });
   };
 
-  const toggleTheme = () => {
-    document.documentElement.classList.toggle('light');
+  const handleToggleTheme = () => {
+    toggleTheme();
     setOpen(false);
   };
 
@@ -90,7 +92,7 @@ const CommandPalette = () => {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading={t('cmd.group.actions')}>
-          <CommandItem onSelect={toggleTheme}>
+          <CommandItem onSelect={handleToggleTheme}>
             <Sun className="mr-2 h-4 w-4 text-primary" /> {t('cmd.theme')}
           </CommandItem>
           <CommandItem onSelect={replayIntro}>
