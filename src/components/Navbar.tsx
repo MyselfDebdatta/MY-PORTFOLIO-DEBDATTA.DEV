@@ -5,6 +5,9 @@ import { Slider } from '@/components/ui/slider';
 import MusicVisualizer from './MusicVisualizer';
 import { toast } from 'sonner';
 import { useI18n } from '@/lib/i18n';
+import { useTheme } from '@/lib/theme';
+
+const MUSIC_STORAGE_KEY = 'debdatta-music';
 
 const navItems = [
   { label: 'Home', href: '#home', Icon: Home, key: 'nav.home' },
@@ -21,10 +24,17 @@ type Ripple = { id: number; x: number; y: number };
 
 const Navbar = () => {
   const { t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isDark, setIsDark] = useState(true);
-  const [musicOn, setMusicOn] = useState(true);
+  const [musicOn, setMusicOn] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(MUSIC_STORAGE_KEY) === 'on';
+    } catch {
+      return false;
+    }
+  });
   const [audioBlocked, setAudioBlocked] = useState(false);
   const [volume, setVolume] = useState(0.35);
   const [showVolume, setShowVolume] = useState(false);
@@ -67,9 +77,14 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Persist the audio preference; music always starts muted on a first visit.
   useEffect(() => {
-    document.documentElement.classList.toggle('light', !isDark);
-  }, [isDark]);
+    try {
+      window.localStorage.setItem(MUSIC_STORAGE_KEY, musicOn ? 'on' : 'off');
+    } catch {
+      // Persisting the preference is optional.
+    }
+  }, [musicOn]);
 
   // Active section observer for nav highlight
   useEffect(() => {
@@ -399,7 +414,7 @@ const Navbar = () => {
           </button>
 
           <button
-            onClick={() => setIsDark(!isDark)}
+            onClick={toggleTheme}
             aria-label="Toggle theme"
             className="w-9 h-9 rounded-full border border-border/60 bg-background/40 hover:border-primary/50 hover:bg-primary/5 transition-all flex items-center justify-center"
           >
@@ -443,7 +458,7 @@ const Navbar = () => {
                   className="text-sm font-heading text-muted-foreground hover:text-primary transition-colors uppercase tracking-wider flex items-center gap-2"
                 >
                   <item.Icon size={14} />
-                  {item.label}
+                  {t(item.key)}
                 </a>
               ))}
               <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
@@ -483,7 +498,7 @@ const Navbar = () => {
           {isPlaying ? <Volume2 size={20} className="text-primary" /> : <VolumeX size={20} className="text-muted-foreground" />}
         </button>
         <button
-          onClick={() => setIsDark(!isDark)}
+          onClick={toggleTheme}
           className="w-12 h-12 rounded-full glass-panel flex items-center justify-center shadow-lg border border-primary/20 hover:neon-border transition-all active:scale-95 bg-background/80 backdrop-blur-md"
           aria-label="Toggle theme"
         >
