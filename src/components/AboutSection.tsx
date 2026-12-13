@@ -20,7 +20,7 @@ const terminalLines = [
 
 const stats = [
   { icon: Coffee, value: '2+', label: 'Years Coding' },
-  { icon: Rocket, value: '8+', label: 'Projects Built' },
+  { icon: Rocket, value: '9+', label: 'Projects Built' },
   { icon: Zap, value: '10+', label: 'Tech Mastered' },
 ];
 
