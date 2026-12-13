@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionValue, useSpring, useTransform, useMotionTemplate } from 'framer-motion';
 import { Code, Linkedin, Github, Sparkles, Rocket, Coffee, Trophy } from 'lucide-react';
 import profileImg from '@/assets/profile.jpg';
 import { useI18n } from '@/lib/i18n';
@@ -29,10 +29,7 @@ const HeroSection = () => {
   const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 120, damping: 14 });
   const glintX = useTransform(mx, [-0.5, 0.5], ['0%', '100%']);
   const glintY = useTransform(my, [-0.5, 0.5], ['0%', '100%']);
-  const glintBg = useTransform(
-    [glintX, glintY] as any,
-    ([x, y]: any) => `radial-gradient(circle at ${x} ${y}, hsl(var(--primary) / 0.35), transparent 40%)`,
-  );
+  const glintBg = useMotionTemplate`radial-gradient(circle at ${glintX} ${glintY}, hsl(var(--primary) / 0.35), transparent 40%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = cardRef.current?.getBoundingClientRect();

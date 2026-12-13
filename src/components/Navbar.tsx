@@ -22,6 +22,8 @@ const navItems = [
 
 type Ripple = { id: number; x: number; y: number };
 
+type WebkitAudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+
 const Navbar = () => {
   const { t } = useI18n();
   const { theme, toggleTheme } = useTheme();
@@ -124,7 +126,7 @@ const Navbar = () => {
     audio.volume = volume;
     audioRef.current = audio;
 
-    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    const Ctx = window.AudioContext || (window as WebkitAudioWindow).webkitAudioContext;
     if (Ctx) {
       try {
         const ctx = new Ctx();
@@ -149,7 +151,7 @@ const Navbar = () => {
       audio.pause();
       audio.src = '';
       audioRef.current = null;
-      try { audioCtxRef.current?.close(); } catch {}
+      try { audioCtxRef.current?.close(); } catch { /* context may already be closed */ }
       audioCtxRef.current = null;
       sourceRef.current = null;
       masterRef.current = null;
