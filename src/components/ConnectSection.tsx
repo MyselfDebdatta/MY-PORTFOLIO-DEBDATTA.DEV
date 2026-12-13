@@ -10,6 +10,15 @@ const RESUME_URL = 'https://drive.google.com/file/d/1Y34FNEJduDqOzxAvlnPHfQ6_mL0
 const WHATSAPP_URL = 'https://wa.me/918637377080';
 const PHONE_DISPLAY = '+91 86373 77080';
 const PHONE_TEL = '+918637377080';
+const CONTACT_EMAIL = 'myselfdeb11@gmail.com';
+
+// The form falls back to mailto when the EmailJS keys are not configured.
+const emailConfigured = Boolean(
+  import.meta.env.VITE_EMAILJS_SERVICE_ID &&
+  import.meta.env.VITE_EMAILJS_TEMPLATE_CONTACT &&
+  import.meta.env.VITE_EMAILJS_TEMPLATE_AUTOREPLY &&
+  import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+);
 
 const socials = [
   { icon: Github, label: 'GitHub', href: 'https://github.com/MyselfDebdatta', color: '#ffffff' },
@@ -70,6 +79,28 @@ const ConnectSection = () => {
       return;
     }
     setErrors({});
+
+    if (!emailConfigured) {
+      const subject = encodeURIComponent(`Portfolio enquiry from ${formData.name}`);
+      const body = encodeURIComponent(
+        [
+          formData.message,
+          '',
+          `— ${formData.name}`,
+          formData.email,
+          formData.linkedin ? `LinkedIn: ${formData.linkedin}` : '',
+          formData.github ? `GitHub: ${formData.github}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      );
+      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+      toast('Opening your email app', {
+        description: 'The contact service is not configured here, so we used a direct email instead.',
+      });
+      return;
+    }
+
     setSubmitting(true);
     
     try {
