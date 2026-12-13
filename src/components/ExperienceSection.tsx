@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, ResponsiveContainer, Tooltip } from 'recharts';
 import { Briefcase, MapPin, Calendar, Code2, Sparkles, FolderLock, ChevronRight, LayoutGrid, Image as ImageIcon, ChevronLeft, FileText, Award, X, ExternalLink, Terminal } from 'lucide-react';
 
@@ -51,7 +51,7 @@ const experiences = [
     company: 'FlyRank.ai',
     location: 'Remote',
     date: 'July 1, 2026 - Nov 18, 2026',
-    status: 'Ongoing',
+    status: 'Completed',
     description: [
       'Engineered an Applied Search Intelligence pipeline to analyze Google Search Ranking & Discoverability using ~79M rows of anonymized data.',
       'Trained and evaluated Logistic Regression, Decision Tree, and Random Forest models to outperform baseline hand-rules for page review recommendations.',
@@ -85,11 +85,23 @@ const experiences = [
 
 // Document Modal Component
 const DocumentModal = ({ url, title, onClose }: { url: string, title: string, onClose: () => void }) => {
-  // Prevent body scroll when modal is open
+  const closeRef = useRef(onClose);
+
   useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+
+  // Prevent body scroll and allow Escape to close the viewer.
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeRef.current();
+    };
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
     };
   }, []);
 
@@ -102,6 +114,9 @@ const DocumentModal = ({ url, title, onClose }: { url: string, title: string, on
       onClick={onClose}
     >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         initial={{ y: 50, scale: 0.95 }}
         animate={{ y: 0, scale: 1 }}
         exit={{ y: 20, scale: 0.95 }}
@@ -115,7 +130,7 @@ const DocumentModal = ({ url, title, onClose }: { url: string, title: string, on
             <FileText size={16} className="text-primary" />
             <span className="text-sm font-mono text-foreground uppercase tracking-widest">{title}</span>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors">
+          <button onClick={onClose} aria-label="Close document" className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -127,9 +142,9 @@ const DocumentModal = ({ url, title, onClose }: { url: string, title: string, on
               <div className="w-20 h-20 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center mb-6">
                 <FolderLock size={40} className="text-accent" />
               </div>
-              <h3 className="text-2xl font-display font-bold text-foreground mb-4">Verification Pending</h3>
+              <h3 className="text-2xl font-display font-bold text-foreground mb-4">Certificate Pending</h3>
               <p className="text-muted-foreground font-heading text-sm leading-relaxed">
-                This internship is currently ongoing. The official completion certificate will be automatically unlocked and verified securely upon successful completion.
+                This engagement is complete. The official completion certificate is pending issuance and will be unlocked here once it is available.
               </p>
             </div>
           ) : (
@@ -150,23 +165,25 @@ const ExperienceSection = () => {
   const [isHackerMode, setIsHackerMode] = useState<boolean>(false);
   const [skillView, setSkillView] = useState<'badges' | 'radar'>('badges');
   const [selectedDoc, setSelectedDoc] = useState<{url: string, title: string} | null>(null);
+  const [galleryPaused, setGalleryPaused] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
 
   const activeExp = experiences.find(e => e.id === activeId) || experiences[0];
 
   useEffect(() => {
+    if (galleryPaused || prefersReduced) return;
     const interval = setInterval(() => {
-      if (scrollRef.current) {
-        const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-        if (scrollLeft + clientWidth >= scrollWidth - 10) {
-          scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
-        } else {
-          scrollRef.current.scrollBy({ left: 320, behavior: 'smooth' });
-        }
+      if (document.hidden || !scrollRef.current) return;
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+      if (scrollLeft + clientWidth >= scrollWidth - 10) {
+        scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        scrollRef.current.scrollBy({ left: 320, behavior: 'smooth' });
       }
     }, 3500);
     return () => clearInterval(interval);
-  }, [activeId]);
+  }, [activeId, galleryPaused, prefersReduced]);
 
   const scrollPrev = () => {
     if (scrollRef.current) scrollRef.current.scrollBy({ left: -320, behavior: 'smooth' });
@@ -498,6 +515,10 @@ const ExperienceSection = () => {
                     {/* Horizontal Scrollable Gallery Area */}
                     <div 
                       ref={scrollRef}
+                      onMouseEnter={() => setGalleryPaused(true)}
+                      onMouseLeave={() => setGalleryPaused(false)}
+                      onFocus={() => setGalleryPaused(true)}
+                      onBlur={() => setGalleryPaused(false)}
                       className="flex gap-4 overflow-x-auto snap-x snap-mandatory h-full w-full scrollbar-hide pb-2"
                     >
                       {activeExp.gallery.map((imgSrc, index) => (

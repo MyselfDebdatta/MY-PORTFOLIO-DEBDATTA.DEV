@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, Target, Zap, Users, Trophy, Lightbulb, Wrench, Rocket, BarChart3, Shield, Image as ImageIcon } from 'lucide-react';
 
@@ -41,6 +42,64 @@ const sectionIcon: Record<string, React.ReactNode> = {
 };
 
 const ProjectDetailModal = ({ project, onClose }: Props) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!project) return;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        closeRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const node = dialogRef.current;
+      if (!node) return;
+      const focusable = Array.from(
+        node.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+
+      if (!focusable.length) {
+        event.preventDefault();
+        node.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === node)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    const focusTimer = window.setTimeout(() => dialogRef.current?.focus(), 40);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      clearTimeout(focusTimer);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
+  }, [project]);
+
   if (!project) return null;
 
   return (
@@ -54,17 +113,23 @@ const ProjectDetailModal = ({ project, onClose }: Props) => {
       >
         <div className="absolute inset-0 bg-background/90 backdrop-blur-sm" />
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-dialog-title"
+          tabIndex={-1}
           initial={{ opacity: 0, y: 40, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 40, scale: 0.95 }}
           transition={{ duration: 0.4, ease: 'easeOut' }}
-          className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl"
+          className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl outline-none"
           onClick={(e) => e.stopPropagation()}
           style={{ boxShadow: '0 0 60px hsl(var(--primary) / 0.1)' }}
         >
           {/* Close button */}
           <button
             onClick={onClose}
+            aria-label="Close project details"
             className="absolute top-4 right-4 z-10 p-2 rounded-full bg-muted/50 hover:bg-muted transition-colors text-foreground"
           >
             <X size={20} />
@@ -77,7 +142,7 @@ const ProjectDetailModal = ({ project, onClose }: Props) => {
                 <Rocket size={28} className="text-primary" />
               </div>
               <div>
-                <h2 className="text-2xl md:text-3xl font-display font-bold text-foreground">
+                <h2 id="project-dialog-title" className="text-2xl md:text-3xl font-display font-bold text-foreground">
                   {project.name}
                 </h2>
                 <p className="text-muted-foreground font-heading text-sm mt-1">

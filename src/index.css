@@ -22,7 +22,7 @@
     --secondary-foreground: 180 60% 80%;
 
     --muted: 220 20% 14%;
-    --muted-foreground: 220 10% 55%;
+    --muted-foreground: 220 12% 64%;
 
     --accent: 280 100% 65%;
     --accent-foreground: 180 100% 95%;
@@ -528,11 +528,71 @@
   to { transform: rotate(360deg); }
 }
 
+/* Certificate marquee — CSS-driven so it can pause on hover/focus. */
+@keyframes marquee-track-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes marquee-track-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.marquee-track {
+  animation: marquee-track-left var(--marquee-duration, 60s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-track--right {
+  animation-name: marquee-track-right;
+}
+
+.marquee-row:hover .marquee-track,
+.marquee-row:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 
 
 html {
   scroll-behavior: smooth;
   background-color: hsl(var(--background));
+}
+
+/* Keep anchor targets clear of the fixed navbar. */
+section[id],
+div#book {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Visible keyboard focus without altering the mouse-driven design. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid hsl(var(--primary) / 0.8);
+  outline-offset: 2px;
+}
+
+/* Respect the visitor's motion preference for all CSS-driven animation. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 html, body {

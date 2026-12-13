@@ -70,7 +70,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         zeroMomentumImg,
-        portfolioImg,
       ],
     },
   },
@@ -118,7 +117,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         argusBidImg,
-        portfolioImg,
       ],
     },
   },
@@ -166,7 +164,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         resumeAnalyzerImg,
-        portfolioImg,
       ],
     },
   },
@@ -222,7 +219,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         nexusLearnImg,
-        portfolioImg,
       ],
     },
   },
@@ -272,7 +268,6 @@ const memoryCards: MemoryCard[] = [
         'Lighthouse-friendly performance with lazy-loaded sections',
       ],
       gallery: [
-        portfolioImg,
         nexusLearnImg,
       ],
     },
@@ -322,7 +317,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         maintrixImg,
-        portfolioImg,
       ],
     },
   },
@@ -376,7 +370,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         ishaImg,
-        portfolioImg,
       ],
     },
   },
@@ -425,7 +418,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         autobleImg,
-        portfolioImg,
       ],
     },
   },
@@ -477,7 +469,6 @@ const memoryCards: MemoryCard[] = [
       ],
       gallery: [
         udyogImg,
-        portfolioImg,
       ],
     },
   },
@@ -530,7 +521,11 @@ const ProjectsSection = () => {
   const handleCardClick = (id: number, index: number) => {
     if (index === currentIndex) {
       setFlippedId(prev => (prev === id ? null : id));
+      return;
     }
+    // Clicking a side card rotates it to the front.
+    setTheta(-index * anglePerCard);
+    setFlippedId(null);
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
@@ -604,7 +599,7 @@ const ProjectsSection = () => {
               Projects<span className="neon-text">.</span>
             </h2>
             <p className="text-muted-foreground mt-4 max-w-lg font-heading">
-              A 3D carousel of my projects. Click a card to flip it.
+              A 3D carousel of my projects. Click the front card to flip it, or any side card to bring it forward.
             </p>
           </motion.div>
 
@@ -638,6 +633,7 @@ const ProjectsSection = () => {
                         transform: `rotateY(${cardAngle}deg) translateZ(${radius}px)`,
                       }}
                       onClick={() => handleCardClick(card.id, index)}
+                      aria-hidden={index !== currentIndex}
                     >
                       <div className="card-inner-3d">
                         {/* Front */}
@@ -729,6 +725,7 @@ const ProjectsSection = () => {
                                   rel="noopener noreferrer"
                                   className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg border border-primary/30 bg-primary/10 text-primary text-xs font-display hover:bg-primary/20 transition-colors"
                                   onClick={(e) => e.stopPropagation()}
+                                  tabIndex={index === currentIndex ? 0 : -1}
                                 >
                                   <ExternalLink size={12} /> Live Preview
                                 </a>
@@ -739,6 +736,7 @@ const ProjectsSection = () => {
                                   e.stopPropagation();
                                   setSelectedProject(card.projectDetail);
                                 }}
+                                tabIndex={index === currentIndex ? 0 : -1}
                               >
                                 <Search size={12} /> Explore
                               </button>
@@ -754,13 +752,13 @@ const ProjectsSection = () => {
 
             {/* Controls */}
             <div className="flex items-center gap-6 mt-20">
-              <button onClick={prevCard} className="neon-button !p-3 !rounded-full">
+              <button onClick={prevCard} aria-label="Previous project" className="neon-button !p-3 !rounded-full">
                 <ChevronLeft size={18} />
               </button>
-              <span className="font-mono text-sm text-muted-foreground">
+              <span className="font-mono text-sm text-muted-foreground" aria-live="polite">
                 {String(currentIndex + 1).padStart(2, '0')} / {String(totalCards).padStart(2, '0')}
               </span>
-              <button onClick={nextCard} className="neon-button !p-3 !rounded-full">
+              <button onClick={nextCard} aria-label="Next project" className="neon-button !p-3 !rounded-full">
                 <ChevronRight size={18} />
               </button>
             </div>

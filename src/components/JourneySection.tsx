@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { GraduationCap, BookOpen, Rocket, MapPin, Calendar, Award, Trophy, Code2, Sparkles, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-react';
 
 type Stage = {
@@ -77,7 +77,7 @@ const stages: Stage[] = [
     years: '2025 – 2029',
     course: 'B.Tech CSE (Core)',
     score: 'CGPA 9.89',
-    rank: 'First Year · Active',
+    rank: 'Second Year · Active',
     description:
       'My current chapter — diving deep into systems, algorithms and full-stack development while collaborating with brilliant peers. Building, breaking and learning every single day.',
     highlights: [
@@ -106,14 +106,17 @@ const stages: Stage[] = [
 const GalleryScreen = ({ images, label }: { images: string[]; label: string }) => {
   const [idx, setIdx] = useState(0);
   const [pausedUntil, setPausedUntil] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReduced) return;
     const id = setInterval(() => {
-      if (Date.now() < pausedUntil) return; // briefly paused after manual interaction
+      if (hovered || document.hidden || Date.now() < pausedUntil) return; // pause on hover/focus and after manual interaction
       setIdx((i) => (i + 1) % images.length);
     }, 2800);
     return () => clearInterval(id);
-  }, [images.length, pausedUntil]);
+  }, [images.length, pausedUntil, prefersReduced, hovered]);
 
   const pauseAutoplay = () => setPausedUntil(Date.now() + 5000);
   const goPrev = () => { pauseAutoplay(); setIdx((i) => (i - 1 + images.length) % images.length); };
@@ -121,7 +124,13 @@ const GalleryScreen = ({ images, label }: { images: string[]; label: string }) =
   const goTo = (i: number) => { pauseAutoplay(); setIdx(i); };
 
   return (
-    <div className="relative w-full aspect-[4/3] glass-panel neon-border rounded-2xl overflow-hidden group">
+    <div
+      className="relative w-full aspect-[4/3] glass-panel neon-border rounded-2xl overflow-hidden group"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
+    >
       {/* Top bar */}
       <div className="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-3 py-2 border-b border-border/50 bg-card/40 backdrop-blur">
         <div className="flex items-center gap-1.5">
@@ -148,7 +157,7 @@ const GalleryScreen = ({ images, label }: { images: string[]; label: string }) =
             className="absolute inset-0 w-full h-full object-cover"
             initial={false}
             animate={{ opacity: i === idx ? 1 : 0, scale: i === idx ? 1 : 1.06 }}
-            transition={{ duration: 0.9, ease: 'easeInOut' }}
+            transition={{ duration: prefersReduced ? 0 : 0.9, ease: 'easeInOut' }}
           />
         ))}
 

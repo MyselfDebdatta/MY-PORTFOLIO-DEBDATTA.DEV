@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Award, BadgeCheck, Sparkles, ExternalLink, FileText, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
@@ -63,6 +63,7 @@ const DocumentModal = ({ url, title, onClose, onPrev, onNext }: { url: string, t
   };
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') onNext();
@@ -71,7 +72,7 @@ const DocumentModal = ({ url, title, onClose, onPrev, onNext }: { url: string, t
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [onNext, onPrev, onClose]);
@@ -88,6 +89,7 @@ const DocumentModal = ({ url, title, onClose, onPrev, onNext }: { url: string, t
     >
       <button 
         onClick={(e) => { e.stopPropagation(); onPrev(); }}
+        aria-label="Previous certificate"
         className="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 p-3 md:p-4 rounded-full bg-background/50 hover:bg-primary/20 hover:text-primary backdrop-blur text-foreground border border-border/50 transition-colors z-[110]"
       >
         <ChevronLeft size={28} />
@@ -95,12 +97,16 @@ const DocumentModal = ({ url, title, onClose, onPrev, onNext }: { url: string, t
 
       <button 
         onClick={(e) => { e.stopPropagation(); onNext(); }}
+        aria-label="Next certificate"
         className="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 p-3 md:p-4 rounded-full bg-background/50 hover:bg-primary/20 hover:text-primary backdrop-blur text-foreground border border-border/50 transition-colors z-[110]"
       >
         <ChevronRight size={28} />
       </button>
 
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         initial={{ y: 50, scale: 0.95 }}
         animate={{ y: 0, scale: 1 }}
         exit={{ y: 20, scale: 0.95 }}
@@ -113,7 +119,7 @@ const DocumentModal = ({ url, title, onClose, onPrev, onNext }: { url: string, t
             <FileText size={16} className="text-primary" />
             <span className="text-sm font-mono text-foreground uppercase tracking-widest">{title}</span>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors">
+          <button onClick={onClose} aria-label="Close certificate" className="p-2 rounded-lg hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors">
             <X size={20} />
           </button>
         </div>
@@ -244,36 +250,34 @@ const AchievementsWall = () => {
 
       {/* Marquee rows — full bleed */}
       <div className="space-y-5">
-        {/* Row 1 — left to right */}
-        <div className="relative overflow-hidden">
+        {/* Row 1 — left to right (pauses on hover/focus) */}
+        <div className="marquee-row relative overflow-hidden">
           <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 z-10 bg-gradient-to-r from-background to-transparent" />
           <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 z-10 bg-gradient-to-l from-background to-transparent" />
-          <motion.div
-            className="flex gap-6 sm:gap-8 w-max"
-            animate={{ x: ['-50%', '0%'] }}
-            transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
+          <div
+            className="marquee-track marquee-track--right flex gap-6 sm:gap-8 w-max"
+            style={{ '--marquee-duration': '60s' } as CSSProperties}
           >
             {[...rowA, ...rowA].map((c, i) => {
               const actualIdx = certificates.indexOf(c);
               return <CertCard key={`a-${i}`} c={c} onView={() => setSelectedIdx(actualIdx)} />
             })}
-          </motion.div>
+          </div>
         </div>
 
-        {/* Row 2 — right to left */}
-        <div className="relative overflow-hidden">
+        {/* Row 2 — right to left (pauses on hover/focus) */}
+        <div className="marquee-row relative overflow-hidden">
           <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-24 z-10 bg-gradient-to-r from-background to-transparent" />
           <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-24 z-10 bg-gradient-to-l from-background to-transparent" />
-          <motion.div
-            className="flex gap-6 sm:gap-8 w-max"
-            animate={{ x: ['0%', '-50%'] }}
-            transition={{ duration: 70, repeat: Infinity, ease: 'linear' }}
+          <div
+            className="marquee-track flex gap-6 sm:gap-8 w-max"
+            style={{ '--marquee-duration': '70s' } as CSSProperties}
           >
             {[...rowB, ...rowB].map((c, i) => {
               const actualIdx = certificates.indexOf(c);
               return <CertCard key={`b-${i}`} c={c} onView={() => setSelectedIdx(actualIdx)} />
             })}
-          </motion.div>
+          </div>
         </div>
       </div>
 

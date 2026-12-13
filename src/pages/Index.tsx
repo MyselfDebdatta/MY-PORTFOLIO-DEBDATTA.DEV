@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import IntroScene from '@/components/IntroScene';
 import Navbar from '@/components/Navbar';
 import HeroSection from '@/components/HeroSection';
@@ -17,6 +18,25 @@ import CommandPalette from '@/components/CommandPalette';
 const Index = () => {
   const [introComplete, setIntroComplete] = useState(false);
   const [introKey, setIntroKey] = useState(0);
+  const reduceMotion = useReducedMotion();
+
+  // Skip the boot gate for visitors who prefer reduced motion.
+  useEffect(() => {
+    if (reduceMotion) setIntroComplete(true);
+  }, [reduceMotion]);
+
+  // Support deep links (#projects, #connect, ...) after the intro unlocks.
+  useEffect(() => {
+    if (!introComplete) return;
+    const hash = window.location.hash.replace('#', '');
+    if (!hash) return;
+    const timer = setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [introComplete, reduceMotion]);
 
   const handleIntroComplete = useCallback(() => {
     setIntroComplete(true);
