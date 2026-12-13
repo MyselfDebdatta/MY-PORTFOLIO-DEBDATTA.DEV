@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hero — Orbit Nodes (mock)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: 220 20% 4%;
+        --fg: 180 100% 95%;
+        --card: 220 25% 8%;
+        --primary: 174 100% 50%;
+        --primary-fg: 220 20% 4%;
+        --accent: 280 100% 65%;
+        --neon-purple: 280 100% 65%;
+        --neon-pink: 330 100% 60%;
+        --muted-fg: 220 12% 64%;
+        --border: 220 20% 18%;
+        --halo: 0.9;
+        --font-display: 'Orbitron', sans-serif;
+        --font-heading: 'Space Grotesk', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      html[data-theme='light'] {
+        --bg: 30 20% 98%;
+        --fg: 220 50% 10%;
+        --card: 0 0% 100%;
+        --primary: 12 90% 60%;
+        --primary-fg: 0 0% 100%;
+        --accent: 330 85% 60%;
+        --neon-purple: 330 85% 60%;
+        --neon-pink: 330 85% 60%;
+        --muted-fg: 220 20% 35%;
+        --border: 30 15% 85%;
+        --halo: 0.35;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body { margin: 0; }
+
+      body {
+        font-family: var(--font-heading);
+        color: hsl(var(--fg));
+        background:
+          radial-gradient(900px 500px at 78% 8%, hsl(var(--neon-purple) / 0.10), transparent 65%),
+          radial-gradient(800px 520px at 12% 78%, hsl(var(--primary) / 0.09), transparent 65%),
+          hsl(var(--bg));
+        padding: 30px 26px 46px;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .sheet-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        max-width: 1080px;
+        margin: 0 auto 30px;
+      }
+
+      .kicker {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: hsl(var(--primary));
+        margin: 0 0 8px;
+      }
+
+      h1 {
+        font-family: var(--font-display);
+        font-size: 19px;
+        letter-spacing: 0.02em;
+        margin: 0 0 6px;
+        font-weight: 700;
+      }
+
+      .sub {
+        font-size: 12.5px;
+        color: hsl(var(--muted-fg));
+        margin: 0;
+        max-width: 62ch;
+        line-height: 1.6;
+      }
+
+      .toggle {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: hsl(var(--fg));
+        background: hsl(var(--card) / 0.8);
+        border: 1px solid hsl(var(--border));
+        border-radius: 999px;
+        padding: 9px 16px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .toggle:hover { border-color: hsl(var(--primary) / 0.6); color: hsl(var(--primary)); }
+
+      .panel {
+        max-width: 1080px;
+        margin: 0 auto 34px;
+      }
+
+      .panel-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: hsl(var(--muted-fg));
+        margin-bottom: 16px;
+      }
+
+      .panel-label b {
+        color: hsl(var(--primary));
+        font-weight: 500;
+      }
+
+      .panel-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: hsl(var(--border));
+      }
+
+      .row {
+        display: flex;
+        align-items: flex-start;
+        gap: 70px;
+        flex-wrap: wrap;
+      }
+
+      .stage-wrap {
+        position: relative;
+        width: 642px;
+        max-width: 100%;
+        flex: none;
+      }
+
+      .stage-wrap.base {
+        width: 440px;
+      }
+
+      /* desktop proposal sizing: fits the 1280–1440 two-column hero */
+      .desk .hero-card { width: 404px; }
+      .desk .portrait-shell { width: 264px; height: 264px; }
+      .desk .rings { width: 356px; height: 291px; }
+      .desk .card-profile { padding: 22px 24px 20px; }
+
+      /* ---------- hero card (mirrors the live component) ---------- */
+      .hero-card {
+        position: relative;
+        width: 440px;
+        border-radius: 16px;
+        overflow: hidden;
+        background: linear-gradient(180deg, hsl(var(--card) / 0.78), hsl(var(--card) / 0.92));
+        border: 1px solid hsl(var(--primary) / 0.32);
+        box-shadow:
+          0 0 34px hsl(var(--primary) / calc(0.12 * var(--halo))),
+          0 0 70px hsl(var(--neon-purple) / calc(0.10 * var(--halo))),
+          inset 0 1px 0 hsl(var(--fg) / 0.05);
+        backdrop-filter: blur(14px);
+        z-index: 2;
+      }
+
+      .hero-card::before {
+        content: '';
+        position: absolute;
+        inset: -40%;
+        background: conic-gradient(
+          from 0deg,
+          hsl(var(--primary)) 0%,
+          transparent 22%,
+          hsl(var(--neon-purple)) 42%,
+          transparent 62%,
+          hsl(var(--neon-pink)) 82%,
+          hsl(var(--primary)) 100%
+        );
+        opacity: 0.30;
+        filter: blur(1px);
+        z-index: 0;
+        pointer-events: none;
+        animation: rim-spin 11s linear infinite;
+      }
+
+      .hero-card > * { position: relative; z-index: 1; }
+
+      @keyframes rim-spin { to { transform: rotate(360deg); } }
+
+      .card-inner {
+        position: relative;
+        background: linear-gradient(180deg, hsl(var(--card) / 0.9), hsl(var(--card) / 0.96));
+        z-index: 1;
+      }
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        height: 44px;
+        border-bottom: 1px solid hsl(var(--border) / 0.55);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .card-top .live { color: hsl(160 90% 52%); display: inline-flex; align-items: center; gap: 6px; }
+      .card-top .live i {
+        width: 6px; height: 6px; border-radius: 50%;
+        background: hsl(160 90% 52%);
+        box-shadow: 0 0 8px hsl(160 90% 52% / 0.9);
+      }
+      .card-top .clock { color: hsl(var(--primary)); letter-spacing: 0.1em; }
+      .card-top .core { color: hsl(var(--muted-fg)); }
+
+      .card-profile {
+        position: relative;
+        padding: 22px 24px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .portrait-shell { position: relative; width: 288px; height: 288px; }
+
+      .portrait-shell::before {
+        content: '';
+        position: absolute;
+        inset: -16%;
+        z-index: 0;
+        border-radius: 50%;
+        background:
+          radial-gradient(closest-side, hsl(var(--primary) / calc(0.22 * var(--halo))), transparent 72%),
+          radial-gradient(closest-side, hsl(var(--neon-purple) / calc(0.16 * var(--halo))), transparent 76%);
+        filter: blur(14px);
+        pointer-events: none;
+      }
+
+      .rings {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 392px;
+        height: 320px;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        pointer-events: none;
+        overflow: visible;
+      }
+
+      .portrait {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        background: hsl(var(--card));
+        border: 1px solid hsl(var(--primary) / 0.35);
+        box-shadow: 0 0 26px hsl(var(--primary) / calc(0.18 * var(--halo)));
+      }
+
+      .portrait img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        display: block;
+        filter: contrast(1.05) saturate(1.05);
+      }
+
+      .portrait::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 3px,
+          hsl(var(--primary) / 0.06) 3px,
+          hsl(var(--primary) / 0.06) 4px
+        );
+        opacity: 0.5;
+      }
+
+      .br { position: absolute; width: 14px; height: 14px; border: 0 solid hsl(var(--primary)); z-index: 2; }
+      .br.tl { top: 8px; left: 8px; border-left-width: 2px; border-top-width: 2px; }
+      .br.tr { top: 8px; right: 8px; border-right-width: 2px; border-top-width: 2px; }
+      .br.bl { bottom: 8px; left: 8px; border-left-width: 2px; border-bottom-width: 2px; }
+      .br.brr { bottom: 8px; right: 8px; border-right-width: 2px; border-bottom-width: 2px; }
+
+      .nameplate {
+        position: relative;
+        z-index: 3;
+        font-family: var(--font-display);
+        font-size: 11px;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: hsl(var(--primary));
+        padding: 11px 26px;
+        border-radius: 999px;
+        border: 1px solid hsl(var(--primary) / 0.55);
+        background: hsl(var(--primary) / 0.07);
+        box-shadow:
+          0 0 14px hsl(var(--primary) / calc(0.35 * var(--halo))),
+          inset 0 0 12px hsl(var(--primary) / 0.12);
+        white-space: nowrap;
+      }
+
+      .card-date {
+        border-top: 1px solid hsl(var(--border) / 0.55);
+        padding: 11px 16px;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        color: hsl(var(--muted-fg));
+      }
+
+      /* outer corner brackets on the card itself */
+      .cb { position: absolute; width: 20px; height: 20px; z-index: 4; border: 0 solid hsl(var(--primary)); opacity: 0.85; }
+      .cb.tl { top: 6px; left: 6px; border-left-width: 2px; border-top-width: 2px; }
+      .cb.tr { top: 6px; right: 6px; border-right-width: 2px; border-top-width: 2px; border-color: hsl(var(--neon-purple)); }
+      .cb.bl { bottom: 6px; left: 6px; border-left-width: 2px; border-bottom-width: 2px; border-color: hsl(var(--neon-purple)); }
+      .cb.brr { bottom: 6px; right: 6px; border-right-width: 2px; border-bottom-width: 2px; }
+
+      /* ---------- connector paths ---------- */
+      .links {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 642px;
+        height: 444px;
+        z-index: 1;
+        pointer-events: none;
+        overflow: visible;
+      }
+
+      .link-line { fill: none; stroke-width: 1.6; }
+      .link-node { fill: hsl(var(--primary)); filter: url(#nodeGlow); }
+
+      /* ---------- satellites ---------- */
+      .sat {
+        position: absolute;
+        left: 458px;
+        width: 184px;
+        padding: 11px 13px 12px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        background:
+          linear-gradient(160deg, hsl(var(--card) / 0.97), hsl(var(--bg) / 0.94)) padding-box,
+          linear-gradient(135deg, hsl(var(--primary) / 0.85), hsl(var(--neon-pink) / 0.65)) border-box;
+        box-shadow:
+          0 0 22px hsl(var(--primary) / calc(0.14 * var(--halo))),
+          0 0 46px hsl(var(--neon-pink) / calc(0.10 * var(--halo)));
+        z-index: 3;
+      }
+
+      .sat-parakh { top: 88px; }
+      .sat-zm { top: 232px; }
+
+      .sat-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .sat-title {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1;
+      }
+
+      .sat-dot {
+        width: 5px; height: 5px; border-radius: 50%;
+        background: hsl(var(--primary));
+        box-shadow: 0 0 8px hsl(var(--primary));
+        flex: none;
+      }
+
+      .wave { display: flex; align-items: center; gap: 2px; height: 46px; }
+      .wave i {
+        display: block;
+        width: 2px;
+        border-radius: 2px;
+        opacity: 0.95;
+        box-shadow: 0 0 6px currentColor;
+      }
+
+      .rows { display: flex; flex-direction: column; gap: 9px; }
+
+      .rowline { display: flex; align-items: center; gap: 9px; }
+
+      .box {
+        width: 13px; height: 13px;
+        flex: none;
+        border-radius: 3px;
+        border: 1px solid hsl(var(--border));
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+        line-height: 1;
+        color: hsl(var(--primary-fg));
+      }
+
+      .box.on { background: hsl(var(--primary)); border-color: hsl(var(--primary)); box-shadow: 0 0 8px hsl(var(--primary) / 0.55); }
+      .box.off { opacity: 0.55; }
+
+      .track {
+        height: 7px;
+        flex: 1;
+        border-radius: 999px;
+        background: hsl(var(--muted-fg) / 0.22);
+        overflow: hidden;
+      }
+
+      .track i { display: block; height: 100%; border-radius: 999px; }
+
+      /* ---------- annotations ---------- */
+      .notes {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 300px;
+        font-size: 12px;
+        line-height: 1.65;
+        color: hsl(var(--muted-fg));
+      }
+
+      .note { display: flex; gap: 9px; }
+      .note b { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--primary)); flex: none; padding-top: 3px; }
+
+      .summary {
+        max-width: 1080px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 18px;
+      }
+
+      .sumcard {
+        border: 1px solid hsl(var(--border));
+        border-top: 2px solid hsl(var(--primary) / 0.6);
+        border-radius: 10px;
+        padding: 16px 18px;
+        background: hsl(var(--card) / 0.6);
+      }
+
+      .sumcard h3 {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: hsl(var(--primary));
+        margin: 0 0 10px;
+        font-weight: 500;
+      }
+
+      .sumcard ul { margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.75; color: hsl(var(--muted-fg)); }
+      .sumcard li::marker { color: hsl(var(--primary) / 0.7); }
+
+      /* ---------- mobile ---------- */
+      .phone {
+        width: min(372px, 100%);
+        flex: none;
+        border: 1px solid hsl(var(--border));
+        border-radius: 22px;
+        padding: 16px;
+        background: hsl(var(--bg));
+        box-shadow: inset 0 0 40px hsl(var(--primary) / 0.05);
+      }
+
+      .hero-card.sm { width: 100%; }
+      .hero-card.sm .card-profile { padding: 18px 18px 16px; }
+      .hero-card.sm .portrait-shell { width: 196px; height: 196px; }
+      .hero-card.sm .rings { width: 292px; height: 238px; }
+      .hero-card.sm .nameplate { font-size: 9.5px; letter-spacing: 0.22em; padding: 9px 18px; }
+      .hero-card.sm .card-top { font-size: 9px; letter-spacing: 0.1em; }
+
+      .mobile-sats { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; position: relative; padding-left: 14px; }
+      .mobile-sats::before {
+        content: '';
+        position: absolute;
+        left: 4px; top: -12px; bottom: 0;
+        width: 1px;
+        background: linear-gradient(180deg, hsl(var(--primary) / 0.7), hsl(var(--neon-pink) / 0.5));
+        opacity: 0.7;
+      }
+      .mobile-sats .sat { position: relative; left: auto; top: auto; width: 100%; }
+      .mobile-sats .sat::before {
+        content: '';
+        position: absolute;
+        left: -14px; top: 26px;
+        width: 14px; height: 1px;
+        background: hsl(var(--primary) / 0.65);
+      }
+      .mobile-sats .sat::after {
+        content: '';
+        position: absolute;
+        left: -16px; top: 23px;
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: hsl(var(--primary));
+        box-shadow: 0 0 8px hsl(var(--primary));
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero-card::before { animation: none; }
+      }
+
+      @media (max-width: 680px) {
+        body { padding: 22px 14px 34px; }
+        .stage-wrap { width: 100%; }
+        .hero-card { width: 100%; }
+        .desk .hero-card { width: 100%; }
+        .desk .links, .desk > .sat-parakh, .desk > .sat-zm { display: none; }
+        .desk .mobile-sats { display: flex; }
+      }
+
+      .desk .mobile-sats { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="sheet-head">
+      <div>
+        <p class="kicker">Proposal · hero only</p>
+        <h1>Orbit Nodes</h1>
+        <p class="sub">
+          Add an orbital ring system around the portrait and connect two project nodes — Parakh and
+          ZeroMomentum AI. The existing card keeps every element it has today.
+        </p>
+      </div>
+      <button class="toggle" id="themeBtn" type="button">Light mode</button>
+    </div>
+
+    <!-- 01 — baseline -->
+    <div class="panel">
+      <p class="panel-label"><b>01</b> Today · baseline (unchanged card)</p>
+      <div class="row">
+        <div class="stage-wrap base">
+          <div class="hero-card">
+            <span class="cb tl"></span><span class="cb tr"></span><span class="cb bl"></span><span class="cb brr"></span>
+            <div class="card-inner">
+              <div class="card-top">
+                <span class="core">Core UI</span>
+                <span class="clock">07:12:35 PM</span>
+                <span class="live"><i></i>Online</span>
+              </div>
+              <div class="card-profile">
+                <div class="portrait-shell">
+                  <div class="portrait">
+                    <img src="E:/MY-PORTFOLIO-DEBDATTA.DEV/src/assets/profile.jpg" alt="Debdatta Panda" />
+                    <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
+                  </div>
+                </div>
+                <div class="nameplate">DEBDATTA PANDA</div>
+              </div>
+              <div class="card-date">Sun, Dec 13, 2026</div>
+            </div>
+          </div>
+        </div>
+        <div class="notes">
+          <div class="note"><b>Keep</b><span>Core UI, live clock, ONLINE, portrait, DEBDATTA PANDA plate, date bar — all untouched.</span></div>
+          <div class="note"><b>Keep</b><span>Corner brackets, rotating rim, glow and the profile scan overlay stay exactly as they are.</span></div>
+          <div class="note"><b>Ask</b><span>Nothing below this card changes: greeting, typewriter, roles, tagline, buttons, status pills.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 — desktop proposal -->
+    <div class="panel">
+      <p class="panel-label"><b>02</b> Proposed · desktop (≥1280px)</p>
+      <div class="stage-wrap desk">
+        <svg class="links" viewBox="0 0 642 444" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" style="stop-color: hsl(var(--primary)); stop-opacity: 0.45" />
+              <stop offset="0.4" style="stop-color: hsl(var(--primary)); stop-opacity: 1" />
+              <stop offset="1" style="stop-color: hsl(var(--neon-pink)); stop-opacity: 1" />
+            </linearGradient>
+            <filter id="nodeGlow" x="-160%" y="-160%" width="420%" height="420%">
+              <feGaussianBlur stdDeviation="3" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="ringGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="2.4" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="0.2">
+              <stop offset="0" style="stop-color: hsl(var(--neon-pink)); stop-opacity: 0.85" />
+              <stop offset="0.5" style="stop-color: hsl(var(--primary)); stop-opacity: 0.35" />
+              <stop offset="1" style="stop-color: hsl(var(--primary)); stop-opacity: 0.95" />
+            </linearGradient>
+            <linearGradient id="horizonGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" style="stop-color: hsl(var(--neon-pink)); stop-opacity: 0.9" />
+              <stop offset="0.38" style="stop-color: hsl(var(--neon-purple)); stop-opacity: 0.55" />
+              <stop offset="0.72" style="stop-color: hsl(var(--primary)); stop-opacity: 0.75" />
+              <stop offset="1" style="stop-color: hsl(var(--primary)); stop-opacity: 0.95" />
+            </linearGradient>
+          </defs>
+
+          <path class="link-line" d="M 396 200 H 426 L 442 148 H 457" stroke="url(#lineGrad)" />
+          <path class="link-line" d="M 396 300 H 424 L 444 284 H 457" stroke="url(#lineGrad)" />
+          <circle class="link-node" cx="426" cy="200" r="3" />
+          <circle class="link-node" cx="424" cy="300" r="3" />
+          <circle class="link-node" cx="456" cy="148" r="2.4" style="fill: hsl(var(--neon-pink))" />
+          <circle class="link-node" cx="456" cy="284" r="2.4" style="fill: hsl(var(--neon-pink))" />
+        </svg>
+
+        <div class="hero-card">
+          <span class="cb tl"></span><span class="cb tr"></span><span class="cb bl"></span><span class="cb brr"></span>
+          <div class="card-inner">
+            <div class="card-top">
+              <span class="core">Core UI</span>
+              <span class="clock">07:12:35 PM</span>
+              <span class="live"><i></i>Online</span>
+            </div>
+
+            <div class="card-profile">
+              <div class="portrait-shell">
+                <svg class="rings" viewBox="0 0 392 320" fill="none" aria-hidden="true">
+                  <!-- tilted orbit path, dot travels along it -->
+                  <path id="orbitPath" d="M 17.5 170.1 A 188 100 -14 1 0 374.5 121.9 A 188 100 -14 1 0 17.5 170.1" stroke="url(#ringGrad)" stroke-width="1.2" opacity="0.9" />
+                  <path d="M 40.6 187.5 A 168 88 14 1 0 351.4 104.5 A 168 88 14 1 0 40.6 187.5" stroke="hsl(var(--primary) / 0.35)" stroke-width="0.9" stroke-dasharray="2 8" />
+
+                  <!-- horizon / stage -->
+                  <g filter="url(#ringGlow)">
+                    <path d="M 12 268 A 184 44 0 1 0 380 268 A 184 44 0 1 0 12 268" stroke="url(#horizonGrad)" stroke-width="1.4" />
+                  </g>
+                  <path d="M 2 268 A 194 49 0 1 0 390 268 A 194 49 0 1 0 2 268" stroke="hsl(var(--primary) / 0.45)" stroke-width="1" stroke-dasharray="1.5 7" />
+
+                  <!-- grid inside the stage ellipse -->
+                  <clipPath id="stageClip">
+                    <path d="M 12 268 A 184 44 0 1 0 380 268 A 184 44 0 1 0 12 268" />
+                  </clipPath>
+                  <g clip-path="url(#stageClip)" stroke="hsl(var(--primary) / 0.28)" stroke-width="0.6">
+                    <line x1="196" y1="224" x2="196" y2="312" />
+                    <line x1="160" y1="226" x2="160" y2="310" />
+                    <line x1="232" y1="226" x2="232" y2="310" />
+                    <line x1="124" y1="232" x2="124" y2="304" />
+                    <line x1="268" y1="232" x2="268" y2="304" />
+                    <line x1="88" y1="240" x2="88" y2="296" />
+                    <line x1="304" y1="240" x2="304" y2="296" />
+                    <line x1="52" y1="250" x2="52" y2="286" />
+                    <line x1="340" y1="250" x2="340" y2="286" />
+                    <path d="M 20 258 H 372" />
+                    <path d="M 10 268 H 382" />
+                    <path d="M 20 278 H 372" />
+                    <path d="M 34 288 H 358" />
+                  </g>
+
+                  <!-- bright segments on the stage -->
+                  <path d="M 22 262 A 184 44 0 0 1 92 232" stroke="hsl(var(--primary))" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+                  <path d="M 300 232 A 184 44 0 0 1 370 262" stroke="hsl(var(--neon-pink))" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+
+                  <!-- travelling nodes -->
+                  <circle r="3" fill="hsl(var(--primary))" filter="url(#nodeGlow)">
+                    <animateMotion dur="16s" repeatCount="indefinite">
+                      <mpath href="#orbitPath" />
+                    </animateMotion>
+                  </circle>
+                  <circle r="2.2" fill="hsl(var(--neon-pink))" filter="url(#nodeGlow)">
+                    <animateMotion dur="16s" begin="-8s" repeatCount="indefinite">
+                      <mpath href="#orbitPath" />
+                    </animateMotion>
+                  </circle>
+                </svg>
+
+                <div class="portrait">
+                  <img src="E:/MY-PORTFOLIO-DEBDATTA.DEV/src/assets/profile.jpg" alt="Debdatta Panda" />
+                  <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
+                </div>
+              </div>
+
+              <div class="nameplate">DEBDATTA PANDA</div>
+            </div>
+
+            <div class="card-date">Sun, Dec 13, 2026</div>
+          </div>
+        </div>
+
+        <!-- Parakh node -->
+        <div class="sat sat-parakh">
+          <div class="sat-head">
+            <span class="sat-title">Parakh</span>
+            <span class="sat-dot"></span>
+          </div>
+          <div class="wave" data-wave></div>
+        </div>
+
+        <!-- ZeroMomentum node -->
+        <div class="sat sat-zm">
+          <div class="sat-head">
+            <span class="sat-title">ZeroMomentum AI</span>
+            <span class="sat-dot" style="background: hsl(var(--neon-pink)); box-shadow: 0 0 8px hsl(var(--neon-pink))"></span>
+          </div>
+          <div class="rows">
+            <div class="rowline">
+              <span class="box on">✓</span>
+              <span class="track"><i style="width: 92%; background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.75))"></i></span>
+            </div>
+            <div class="rowline">
+              <span class="box on">✓</span>
+              <span class="track"><i style="width: 68%; background: linear-gradient(90deg, hsl(var(--neon-pink)), hsl(var(--accent)))"></i></span>
+            </div>
+            <div class="rowline">
+              <span class="box off"></span>
+              <span class="track"><i style="width: 44%; background: linear-gradient(90deg, hsl(var(--accent) / 0.85), hsl(var(--accent) / 0.5))"></i></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- narrow-viewport fallback inside desktop stage -->
+        <div class="mobile-sats">
+          <div class="sat sat-parakh">
+            <div class="sat-head">
+              <span class="sat-title">Parakh</span>
+              <span class="sat-dot"></span>
+            </div>
+            <div class="wave" data-wave></div>
+          </div>
+          <div class="sat sat-zm">
+            <div class="sat-head">
+              <span class="sat-title">ZeroMomentum AI</span>
+              <span class="sat-dot" style="background: hsl(var(--neon-pink)); box-shadow: 0 0 8px hsl(var(--neon-pink))"></span>
+            </div>
+            <div class="rows">
+              <div class="rowline">
+                <span class="box on">✓</span>
+                <span class="track"><i style="width: 92%; background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.75))"></i></span>
+              </div>
+              <div class="rowline">
+                <span class="box on">✓</span>
+                <span class="track"><i style="width: 68%; background: linear-gradient(90deg, hsl(var(--neon-pink)), hsl(var(--accent)))"></i></span>
+              </div>
+              <div class="rowline">
+                <span class="box off"></span>
+                <span class="track"><i style="width: 44%; background: linear-gradient(90deg, hsl(var(--accent) / 0.85), hsl(var(--accent) / 0.5))"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes" style="max-width: 720px; margin-top: 18px">
+        <div class="note"><b>Fit</b><span>Card scales to 404px and nodes to 184px at ≥1280px, so the pair sits inside a widened right column without touching the copy.</span></div>
+        <div class="note"><b>Ring 1</b><span>Horizon stage under the portrait — grid, dashed outer track and two bright arc segments (teal left, pink right).</span></div>
+        <div class="note"><b>Ring 2</b><span>Tilted orbit loop passing behind the portrait, with two slow-travelling light nodes.</span></div>
+        <div class="note"><b>Links</b><span>Two hairline circuit paths leave the card edge and land on the project nodes. Endpoints glow.</span></div>
+      </div>
+    </div>
+
+    <!-- 03 — mobile -->
+    <div class="panel">
+      <p class="panel-label"><b>03</b> Proposed · ≤ 800px</p>
+      <div class="row">
+        <div class="phone">
+          <div class="hero-card sm">
+            <span class="cb tl"></span><span class="cb tr"></span><span class="cb bl"></span><span class="cb brr"></span>
+            <div class="card-inner">
+              <div class="card-top">
+                <span class="core">Core UI</span>
+                <span class="clock">07:12 PM</span>
+                <span class="live"><i></i>Online</span>
+              </div>
+              <div class="card-profile">
+                <div class="portrait-shell">
+                  <svg class="rings" viewBox="0 0 392 320" fill="none" aria-hidden="true">
+                    <path d="M 17.5 170.1 A 188 100 -14 1 0 374.5 121.9 A 188 100 -14 1 0 17.5 170.1" stroke="url(#ringGrad)" stroke-width="1.3" opacity="0.9" />
+                    <path d="M 12 268 A 184 44 0 1 0 380 268 A 184 44 0 1 0 12 268" stroke="url(#horizonGrad)" stroke-width="1.5" />
+                    <path d="M 2 268 A 194 49 0 1 0 390 268 A 194 49 0 1 0 2 268" stroke="hsl(var(--primary) / 0.45)" stroke-width="1" stroke-dasharray="1.5 7" />
+                    <g clip-path="url(#stageClip)" stroke="hsl(var(--primary) / 0.28)" stroke-width="0.7">
+                      <line x1="196" y1="224" x2="196" y2="312" />
+                      <line x1="150" y1="226" x2="150" y2="310" />
+                      <line x1="242" y1="226" x2="242" y2="310" />
+                      <path d="M 20 258 H 372" />
+                      <path d="M 10 268 H 382" />
+                      <path d="M 20 278 H 372" />
+                    </g>
+                    <path d="M 22 262 A 184 44 0 0 1 92 232" stroke="hsl(var(--primary))" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+                    <path d="M 300 232 A 184 44 0 0 1 370 262" stroke="hsl(var(--neon-pink))" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+                  </svg>
+                  <div class="portrait">
+                    <img src="E:/MY-PORTFOLIO-DEBDATTA.DEV/src/assets/profile.jpg" alt="Debdatta Panda" />
+                    <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
+                  </div>
+                </div>
+                <div class="nameplate">DEBDATTA PANDA</div>
+              </div>
+              <div class="card-date">Sun, Dec 13, 2026</div>
+            </div>
+          </div>
+
+          <div class="mobile-sats">
+            <div class="sat sat-parakh">
+              <div class="sat-head">
+                <span class="sat-title">Parakh</span>
+                <span class="sat-dot"></span>
+              </div>
+              <div class="wave" data-wave></div>
+            </div>
+            <div class="sat sat-zm">
+              <div class="sat-head">
+                <span class="sat-title">ZeroMomentum AI</span>
+                <span class="sat-dot" style="background: hsl(var(--neon-pink)); box-shadow: 0 0 8px hsl(var(--neon-pink))"></span>
+              </div>
+              <div class="rows">
+                <div class="rowline">
+                  <span class="box on">✓</span>
+                  <span class="track"><i style="width: 92%; background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.75))"></i></span>
+                </div>
+                <div class="rowline">
+                  <span class="box on">✓</span>
+                  <span class="track"><i style="width: 68%; background: linear-gradient(90deg, hsl(var(--neon-pink)), hsl(var(--accent)))"></i></span>
+                </div>
+                <div class="rowline">
+                  <span class="box off"></span>
+                  <span class="track"><i style="width: 44%; background: linear-gradient(90deg, hsl(var(--accent) / 0.85), hsl(var(--accent) / 0.5))"></i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes">
+          <div class="note"><b>Rings</b><span>Same ring system, scaled with the portrait. Nothing overlaps the name plate.</span></div>
+          <div class="note"><b>Nodes</b><span>Project nodes move below the card, joined by a short vertical rail with the same glowing dots.</span></div>
+          <div class="note"><b>Perf</b><span>Link paths and travelling dots are skipped under 800px and under prefers-reduced-motion.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="sumcard">
+        <h3>Stays exactly as-is</h3>
+        <ul>
+          <li>Every text, link, button and status pill on the left column</li>
+          <li>Card header, clock, ONLINE, portrait, name plate, date</li>
+          <li>Existing palette tokens only — teal / purple / pink dark, coral / pink light</li>
+        </ul>
+      </div>
+      <div class="sumcard">
+        <h3>Added</h3>
+        <ul>
+          <li>Horizon stage ring with grid + dashed track</li>
+          <li>Tilted orbit loop with travelling nodes</li>
+          <li>Two project nodes: Parakh, ZeroMomentum AI</li>
+          <li>Two thin connector paths with glowing joints</li>
+        </ul>
+      </div>
+      <div class="sumcard">
+        <h3>Implementation</h3>
+        <ul>
+          <li><code>HeroSection.tsx</code> only, plus a few CSS helpers</li>
+          <li>SVG rings/paths — no new dependency</li>
+          <li>At ≥1280px the hero grid goes 1fr / 1.22fr; card ≈404px, nodes ≈184px</li>
+          <li>Below 1280px nodes stack under the card and links are skipped</li>
+        </ul>
+      </div>
+    </div>
+
+    <script>
+      const HEIGHTS = [4, 7, 13, 6, 22, 36, 15, 9, 24, 42, 19, 10, 30, 46, 17, 11, 27, 39, 13, 7, 31, 47, 21, 9, 25, 37, 15, 10, 19, 6];
+
+      function hslParts(name) {
+        const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return v.split(/\s+/).map((p) => parseFloat(p));
+      }
+
+      function paintWaves() {
+        const p = hslParts('--primary');
+        const k = hslParts('--neon-pink');
+        let dh = k[0] - p[0];
+        if (dh > 180) dh -= 360;
+        if (dh < -180) dh += 360;
+        document.querySelectorAll('[data-wave]').forEach((w) => {
+          [...w.children].forEach((bar, i, all) => {
+            const t = all.length > 1 ? i / (all.length - 1) : 0;
+            const h = (((p[0] + dh * t) % 360) + 360) % 360;
+            const s = p[1] + (k[1] - p[1]) * t;
+            const l = p[2] + (k[2] - p[2]) * t;
+            bar.style.background = `hsl(${h} ${s}% ${l}%)`;
+            bar.style.color = `hsl(${h} ${s}% ${l}%)`;
+          });
+        });
+      }
+
+      function buildWaves() {
+        document.querySelectorAll('[data-wave]').forEach((w) => {
+          if (w.childElementCount) return;
+          HEIGHTS.forEach((h) => {
+            const bar = document.createElement('i');
+            bar.style.height = h + 'px';
+            w.appendChild(bar);
+          });
+        });
+        paintWaves();
+      }
+
+      buildWaves();
+
+      const btn = document.getElementById('themeBtn');
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        btn.textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
+        paintWaves();
+      });
+    </script>
+  </body>
+</html>
