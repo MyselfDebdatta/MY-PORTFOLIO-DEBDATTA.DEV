@@ -26,3 +26,6 @@ dist-ssr
 # Environment Variables
 .env
 .env.local
+
+# Local backups / archive (not source, never commit)
+_archive/
